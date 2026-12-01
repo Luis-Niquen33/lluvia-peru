@@ -6,6 +6,13 @@
 <meta name="description" content="Pronóstico de lluvia a 14 días para todo el Perú, con el norte primero. Pensado para el Niño costero 2026–2027.">
 <meta name="author" content="Luis Ñiquen">
 <meta name="theme-color" content="#0b2f52">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lluvia Perú">
 <title>Lluvia Perú · ¿Dónde va a llover?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -44,7 +51,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,tr:focus-visible,summar
 .bar nav a:hover{background:#ffffff1a;color:#fff}
 
 /* intro */
-.intro{position:relative;background:var(--sea);color:#fff;overflow:hidden;min-height:min(88vh,760px);display:grid;align-items:end}
+.intro{position:relative;background:var(--sea);color:#fff;overflow:clip visible;min-height:min(88vh,760px);display:grid;align-items:end}
 .intro svg.scene{position:absolute;inset:0;width:100%;height:100%}
 .intro .wrap{position:relative;padding-block:clamp(90px,14vh,160px) clamp(36px,6vh,64px);width:100%}
 .intro h1{font-size:clamp(44px,8vw,84px);margin:0 0 14px;max-width:12ch;text-shadow:0 2px 24px #0006}
@@ -114,6 +121,9 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 .err{background:var(--card);border:2px solid var(--l3);border-radius:14px;padding:16px}
 .skel{height:220px;border-radius:18px;background:linear-gradient(90deg,var(--card),var(--rain2),var(--card));background-size:200% 100%}
 @media(prefers-reduced-motion:no-preference){.skel{animation:sh 1.4s infinite}@keyframes sh{to{background-position:-200% 0}}.tube i{transition:height .6s ease}}
+.hs{max-width:640px;margin:0 0 20px}.hs label{display:block;font-weight:700;font-size:17px;margin:0 0 8px;color:#fff}.hs .row{position:relative}.hs input{min-height:62px;font-size:18px;border:3px solid #ffb547;background:#fff;color:#1b1a17;border-radius:31px;padding-left:52px;box-shadow:0 12px 34px #0007}.hs .row>svg{position:absolute;left:18px;top:19px;color:#0b2f52}.hs .res{top:68px;color:var(--ink)}.hs input:focus{outline:none;box-shadow:0 0 0 6px #ffb54755,0 12px 34px #0007}
+.qcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.qcs button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #ffffff55;background:#ffffff1a;color:#fff;font:600 15px "Instrument Sans",sans-serif;cursor:pointer;backdrop-filter:blur(4px)}.qcs button:hover{background:#ffffff33}.qcs svg{position:static!important}.qcs .geo{background:#ffb547;color:#1b1a17;border-color:#ffb547}
+@media(prefers-reduced-motion:no-preference){.hs input{animation:glow 2.8s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 0 8px #ffb54733,0 12px 34px #0007}}}
 footer{background:var(--sea);color:#d6e6fa;padding-block:36px;margin-top:40px;font-size:15px}
 footer a{color:#ffb547;font-weight:600}
 footer .links{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0}
@@ -153,8 +163,14 @@ footer .links{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0}
   <div class="wrap">
     <span class="badge">Niño costero en alerta · 2026–2027</span>
     <h1>¿Dónde va a llover en el Perú?</h1>
+    <div class="search hs"><label for="q">Busca tu ciudad o distrito</label><div class="row">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
+      <input id="q" type="search" placeholder="Ej. Chiclayo, Mórrope, Sullana, Pimentel…" autocomplete="off" enterkeyhint="search">
+      <div class="res" id="res" hidden></div></div>
+      <div class="qcs" id="qcs"><button class="geo" id="geo" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Mi ubicación</button></div>
+    </div>
     <p class="lead">Mira qué días puede llover en tu ciudad durante las próximas dos semanas. Empezamos por el norte, de Tumbes a Chimbote y su sierra, que es donde El Niño más se siente.</p>
-    <div class="cta"><a class="btn pri" href="#panorama">Ver el pronóstico</a><a class="btn alt" href="#como">Cómo funciona</a></div>
+    <div class="cta"><a class="btn pri" href="#panorama">Ver el pronóstico</a><a class="btn alt" href="#como">Cómo funciona</a><button class="btn alt" id="install" type="button" hidden>Instalar app</button></div>
   </div>
 </section>
 
@@ -181,12 +197,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0}
   <h2 id="ovt">Panorama de lluvias</h2>
   <p class="sub" id="ovs">Cargando el pronóstico de todo el país…</p>
   <div class="tools">
-    <div class="search">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="color:var(--mute)"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
-      <input id="q" type="search" placeholder="Busca tu ciudad o distrito (ej. Mórrope, Pimentel)" autocomplete="off" aria-label="Buscar ciudad o distrito">
-      <div class="res" id="res" hidden></div>
-    </div>
-    <button class="ghost" id="reload">Actualizar</button>
+    <a class="ghost" href="#inicio" style="display:inline-flex;align-items:center;text-decoration:none">Buscar otra ciudad</a><button class="ghost" id="reload">Actualizar</button>
   </div>
   <div class="chips" id="zones"></div>
   <div class="top3" id="top3"></div>
@@ -203,6 +214,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0}
     <a href="https://www.senamhi.gob.pe/?p=pronostico-meteorologico" target="_blank" rel="noopener">Pronóstico SENAMHI</a>
     <a href="https://www.gob.pe/institucion/senamhi/colecciones/1308-comunicados-enfen" target="_blank" rel="noopener">Comunicados ENFEN</a>
   </div>
+  <p style="margin:10px 0 0;font-size:14px">Instálala: en Android o PC usa el botón «Instalar app» o el menú del navegador; en iPhone, Compartir → Añadir a pantalla de inicio.</p>
   <p style="margin:14px 0 0;font-size:14px;color:#d6e6fa">© 2026 Luis Ñiquen. Todos los derechos reservados.</p>
 </div></footer>
 
@@ -381,6 +393,15 @@ async function openPlace(p){
 document.addEventListener("click",e=>{if(!e.target.closest(".search"))$("res").hidden=true});
 
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+$("geo").addEventListener("click",()=>{const g=$("geo");if(!navigator.geolocation){g.textContent="Tu navegador no comparte la ubicación";return}g.textContent="Buscando tu ubicación…";
+  navigator.geolocation.getCurrentPosition(p=>{g.textContent="Usar mi ubicación";openPlace({id:"me",name:"Mi ubicación",latitude:+p.coords.latitude.toFixed(4),longitude:+p.coords.longitude.toFixed(4)})},()=>{g.textContent="No se pudo obtener tu ubicación. Escribe tu ciudad."},{timeout:12000,maximumAge:600000})});
+["Chiclayo","Piura","Tumbes","Trujillo","Sullana","Cajamarca"].forEach(n=>{const b=document.createElement("button");b.type="button";b.textContent=n;b.onclick=()=>{const c=CITIES.find(x=>x.name===n);if(c)pick(c.id)};$("qcs").appendChild(b)});
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){const N=["Chiclayo","Mórrope","Sullana","Pimentel","Tambogrande","Ciudad Eten","Talara","Jaén","Trujillo"];let ni=0,ci=0,del=false;
+  setInterval(()=>{const q=$("q");if(q.value||document.activeElement===q){q.placeholder="Escribe tu ciudad o distrito";return}const w=N[ni];ci+=del?-1:1;q.placeholder="Ej. "+w.slice(0,ci)+"|";if(!del&&ci>=w.length+6)del=true;if(del&&ci<=0){del=false;ni=(ni+1)%N.length}},110)}
+let dp=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;$("install").hidden=false});
+$("install").addEventListener("click",async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;$("install").hidden=true});
+window.addEventListener("appinstalled",()=>{$("install").hidden=true});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 zonesUI();load();
 }
 </script>
