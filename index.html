@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Pronóstico de lluvia a 14 días para todo el Perú, con el norte primero. Pensado para el Niño costero 2026–2027.">
+<meta name="theme-color" content="#0b2f52">
+<title>Lluvia Perú · ¿Dónde va a llover?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: claro, cercano y útil, como un aviso de la radio local del norte.
+IDEA: la costa desértica del norte bajo nubes de lluvia: el desierto que se moja con El Niño.
+PICTURE: intro a pantalla completa con mar, dunas, ciudad y lluvia; en la app, tubos que se llenan de agua.
+COLOUR and TYPE: azul océano profundo + arena + naranja alerta; Sofia Sans Condensed + Instrument Sans.
+LAYOUT: intro, cómo usarla, panorama por riesgo con las 3 ciudades más expuestas, detalle de la ciudad.
+*/
+:root{color-scheme:light dark;
+--sea:#0b2f52;--sea2:#123f6b;
+--bg:light-dark(#f7f0e3,#0d1318);--card:light-dark(#fffbf3,#161e25);--ink:light-dark(#1b1a17,#eef2f4);
+--mute:light-dark(#6b6355,#9aa7b0);--line:light-dark(#e6dbc6,#27323b);
+--rain:light-dark(#1f5fbf,#5aa0ff);--rain2:light-dark(#dde8f8,#1b2a3d);
+--l0:light-dark(#8c8473,#7d8a93);--l1:light-dark(#1f7fbf,#5ab4ff);--l2:light-dark(#d97706,#fbbf24);--l3:light-dark(#c2410c,#ff7a3d);--l4:light-dark(#b91c1c,#ff5a5a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px)}
+h1,h2,h3,.big,.num{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;line-height:1.05;text-wrap:balance}
+h2{font-size:clamp(28px,4.4vw,40px);margin:0 0 8px}
+h3{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 16px}
+a{color:var(--rain)}
+button:focus-visible,input:focus-visible,a:focus-visible,tr:focus-visible,summary:focus-visible{outline:3px solid var(--l3);outline-offset:2px}
+
+/* barra */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--sea) 92%,transparent);backdrop-filter:blur(8px);color:#fff}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;min-height:56px;gap:12px}
+.logo{white-space:nowrap;display:flex;gap:8px;align-items:center;font:800 22px "Sofia Sans Condensed",sans-serif;color:#fff;text-decoration:none}
+.bar nav{display:flex;gap:2px;white-space:nowrap}
+.bar nav a{color:#d6e6fa;text-decoration:none;font-weight:600;padding:10px 10px;border-radius:10px;font-size:15px}
+.bar nav a:hover{background:#ffffff1a;color:#fff}
+
+/* intro */
+.intro{position:relative;background:var(--sea);color:#fff;overflow:hidden;min-height:min(88vh,760px);display:grid;align-items:end}
+.intro svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.intro .wrap{position:relative;padding-block:clamp(90px,14vh,160px) clamp(36px,6vh,64px);width:100%}
+.intro h1{font-size:clamp(44px,8vw,84px);margin:0 0 14px;max-width:12ch;text-shadow:0 2px 24px #0006}
+.intro p.lead{font-size:clamp(17px,2.2vw,20px);max-width:36em;margin:0 0 24px;color:#e8f1fb;text-shadow:0 1px 12px #0008}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 16px "Instrument Sans",sans-serif;min-height:48px;padding:0 22px;border-radius:24px;border:2px solid transparent;cursor:pointer;text-decoration:none}
+.btn.pri{background:#ffb547;color:#1b1a17}
+.btn.alt{background:#ffffff1f;color:#fff;border-color:#ffffff55}
+.badge{display:inline-block;background:#ff7a3d;color:#1b1a17;font-weight:700;font-size:14px;padding:4px 12px;border-radius:14px;margin-bottom:14px}
+@media(prefers-reduced-motion:no-preference){.drop{animation:fall 1.1s linear infinite}@keyframes fall{from{transform:translateY(-40px)}to{transform:translateY(60px)}}}
+
+/* contexto y pasos */
+.sec{padding-block:clamp(40px,6vw,72px)}
+.ctx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:18px}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.fact .num{font-size:clamp(30px,4vw,40px);color:var(--rain);display:block;margin-bottom:4px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:18px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+.step .ic{width:44px;height:44px;border-radius:50%;background:var(--sea);display:grid;place-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.lv{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;padding:6px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+
+/* app */
+.app{background:linear-gradient(var(--bg),var(--bg))}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:18px 0 8px}
+.search{position:relative;flex:1 1 320px;max-width:520px}
+.search input{width:100%;font:16px "Instrument Sans",sans-serif;min-height:50px;padding:0 18px 0 46px;border-radius:25px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.search svg{position:absolute;left:16px;top:15px}
+.res{position:absolute;z-index:15;left:0;right:0;top:56px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 12px 32px #0003}
+.res button{display:block;width:100%;text-align:left;padding:12px 18px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:15px "Instrument Sans",sans-serif;cursor:pointer;min-height:44px}
+.res button:hover{background:var(--rain2)}.res small{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.chips button,.ghost{font:600 15px "Instrument Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+.top3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-bottom:18px}
+.tc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;border-top:6px solid var(--c)}
+.tc .num{font-size:44px;color:var(--c)}
+.tc small{color:var(--mute)}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden;font-size:15px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:middle}
+th{font-weight:600;color:var(--mute);font-size:13px;background:color-mix(in srgb,var(--card) 80%,var(--line))}
+.l{text-align:left;white-space:normal}
+tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--rain2)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.mini{display:inline-flex;gap:3px;align-items:flex-end;height:30px}
+.mini i{width:8px;border-radius:2px;display:block}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:6px;margin-bottom:14px;border-left:8px solid var(--c)}
+.big{font-size:clamp(30px,5vw,46px);color:var(--c)}
+.strip{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin-bottom:14px}
+.day{flex:0 0 66px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 4px;text-align:center;font-size:13px}
+.day b{display:block;font-size:14px}
+.tube{height:100px;margin:6px auto;width:26px;border-radius:13px;background:var(--rain2);position:relative;overflow:hidden}
+.tube i{position:absolute;left:0;right:0;bottom:0;border-radius:13px}
+.pct{font:800 17px "Sofia Sans Condensed",sans-serif}
+.day{font:13px "Instrument Sans",sans-serif;color:var(--ink);cursor:pointer}
+.day.on{background:var(--sea);border:2px solid var(--sea);color:#fff}.day.on .tube{background:#ffffff33}
+.hourbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;align-items:end}
+.hc{display:grid;grid-template-rows:18px 130px 18px;text-align:center;font-size:11px;color:var(--mute)}
+.hc.past{opacity:.4}
+.hb{position:relative;background:var(--rain2);border-radius:4px;overflow:hidden}
+.hb i{position:absolute;left:0;right:0;bottom:0;border-radius:4px}
+.hp{font-weight:700;color:var(--ink);white-space:nowrap;font-size:10px;overflow:visible}
+@media(max-width:600px){.hp{visibility:hidden}.hc{grid-template-rows:0 110px 18px}.hours{gap:2px}}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.err{background:var(--card);border:2px solid var(--l3);border-radius:14px;padding:16px}
+.skel{height:220px;border-radius:18px;background:linear-gradient(90deg,var(--card),var(--rain2),var(--card));background-size:200% 100%}
+@media(prefers-reduced-motion:no-preference){.skel{animation:sh 1.4s infinite}@keyframes sh{to{background-position:-200% 0}}.tube i{transition:height .6s ease}}
+footer{background:var(--sea);color:#d6e6fa;padding-block:36px;margin-top:40px;font-size:15px}
+footer a{color:#ffb547;font-weight:600}
+footer .links{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0}
+@media(max-width:600px){.bar nav a.hide{display:none}.ov th:nth-child(n+3):nth-child(-n+5),.ov td:nth-child(n+3):nth-child(-n+5){display:none}.ov th,.ov td{padding:10px 8px}.mini i{width:6px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(8em + 12px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="logo" href="#inicio"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M7 15a5 5 0 0 1 .6-10A7 7 0 0 1 21 7a4 4 0 0 1-1 8z" fill="#fff"/><path d="M9 18l-1.5 4M14 18l-1.5 4M19 18l-1.5 4" stroke="#ffb547" stroke-width="2.2" stroke-linecap="round"/></svg>Lluvia Perú</a>
+  <nav><a class="hide" href="#como">Cómo funciona</a><a href="#panorama">Panorama</a><a href="#ciudad">Mi ciudad</a></nav>
+</div></header>
+
+<section class="intro" id="inicio">
+  <svg class="scene" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a2340"/><stop offset=".6" stop-color="#1d4a78"/><stop offset="1" stop-color="#5f84a8"/></linearGradient>
+      <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a5a8a"/><stop offset="1" stop-color="#0b2f52"/></linearGradient>
+      <linearGradient id="dune" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2b979"/><stop offset="1" stop-color="#a97c43"/></linearGradient>
+      <linearGradient id="dune2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c99a5b"/><stop offset="1" stop-color="#7d5a2f"/></linearGradient>
+      <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#0b2f52" stop-opacity="0"/><stop offset="1" stop-color="#0b2f52" stop-opacity=".85"/></linearGradient>
+      <g id="cl"><ellipse cx="0" cy="0" rx="120" ry="44"/><ellipse cx="-70" cy="14" rx="80" ry="34"/><ellipse cx="80" cy="16" rx="90" ry="32"/><ellipse cx="10" cy="-26" rx="70" ry="40"/></g>
+    </defs>
+    <rect width="1200" height="800" fill="url(#sky)"/>
+    <g fill="#c9d6e4" opacity=".9"><use href="#cl" x="260" y="150"/><use href="#cl" x="780" y="110" transform="scale(1.1) translate(-60 0)"/></g>
+    <g fill="#8fa5bd" opacity=".95"><use href="#cl" x="520" y="210"/><use href="#cl" x="1050" y="220"/><use href="#cl" x="80" y="260"/></g>
+    <g stroke="#bcd3ec" stroke-width="2.4" stroke-linecap="round" opacity=".7">
+      <g class="drop"><path d="M60 300l-14 40M150 320l-14 40M240 290l-14 40M330 330l-14 40M420 300l-14 40M510 320l-14 40M600 290l-14 40M690 330l-14 40M780 300l-14 40M870 320l-14 40M960 290l-14 40M1050 330l-14 40M1140 300l-14 40"/></g>
+      <g class="drop" style="animation-delay:-.55s"><path d="M105 380l-14 40M195 400l-14 40M285 370l-14 40M375 410l-14 40M465 380l-14 40M555 400l-14 40M645 370l-14 40M735 410l-14 40M825 380l-14 40M915 400l-14 40M1005 370l-14 40M1095 410l-14 40"/></g>
+    </g>
+    <path d="M0 540 L1200 520 L1200 800 L0 800Z" fill="url(#sea)"/>
+    <g stroke="#ffffff" stroke-opacity=".25" stroke-width="2" fill="none"><path d="M40 570h120M260 585h160M520 565h110M760 590h150M980 572h120"/></g>
+    <path d="M380 800 C460 640 560 600 700 610 C840 620 900 560 1000 560 C1100 560 1150 590 1200 600 L1200 800Z" fill="url(#dune)"/>
+    <g fill="#5e4325" opacity=".85"><rect x="760" y="560" width="26" height="54"/><rect x="792" y="540" width="20" height="74"/><rect x="818" y="572" width="34" height="42"/><rect x="858" y="550" width="18" height="64"/><rect x="882" y="566" width="30" height="48"/><path d="M920 614v-58l16-14 16 14v58z"/></g>
+    <path d="M560 800 C650 690 780 660 900 680 C1010 700 1100 650 1200 660 L1200 800Z" fill="url(#dune2)"/>
+    <rect width="1200" height="800" fill="url(#fade)"/>
+  </svg>
+  <div class="wrap">
+    <span class="badge">Niño costero en alerta · 2026–2027</span>
+    <h1>¿Dónde va a llover en el Perú?</h1>
+    <p class="lead">Mira qué días puede llover en tu ciudad durante las próximas dos semanas. Empezamos por el norte, de Tumbes a Chimbote y su sierra, que es donde El Niño más se siente.</p>
+    <div class="cta"><a class="btn pri" href="#panorama">Ver el pronóstico</a><a class="btn alt" href="#como">Cómo funciona</a></div>
+  </div>
+</section>
+
+<section class="sec" id="como"><div class="wrap">
+  <h2>El desierto del norte se está mojando</h2>
+  <p class="sub" style="max-width:46em">En la costa norte casi nunca llueve. Con el Niño costero, el mar frente al Perú se calienta y eso trae lluvias fuertes, huaicos y desbordes. Esta app te ayuda a anticiparte día por día.</p>
+  <div class="ctx">
+    <div class="fact"><span class="num">Mar. 2026</span>Empezó el Niño costero, según el ENFEN.</div>
+    <div class="fact"><span class="num">Hasta feb. 2027</span>El ENFEN prevé que se mantenga con magnitud extraordinaria.</div>
+    <div class="fact"><span class="num">Nov.–verano</span>Se esperan lluvias sobre lo normal en la costa norte, la costa central y la sierra occidental.</div>
+  </div>
+  <p class="sub" style="font-size:14px;margin-top:10px">Fuente: <a href="https://www.gob.pe/institucion/senamhi/colecciones/1308-comunicados-enfen" target="_blank" rel="noopener">comunicados oficiales del ENFEN</a> (n.° 19 y 20-2026). Revisa siempre el comunicado más reciente.</p>
+
+  <h2 style="margin-top:36px">Cómo usarla</h2>
+  <div class="steps">
+    <div class="step"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h6"/></svg></span><div><h3>1. Mira el panorama</h3>Las ciudades aparecen ordenadas de mayor a menor riesgo en los próximos 3 días.</div></div>
+    <div class="step"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><div><h3>2. Busca tu distrito</h3>Escribe cualquier pueblo o distrito del Perú, aunque no esté en la lista.</div></div>
+    <div class="step"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v4M12 17v4M5 12H3M21 12h-2"/><circle cx="12" cy="12" r="4"/></svg></span><div><h3>3. Planifica tus días</h3>Los primeros 3 a 5 días son los más confiables. Del día 7 en adelante, tómalo como tendencia.</div></div>
+  </div>
+  <div class="legend" id="legend"></div>
+</div></section>
+
+<section class="app sec" id="panorama" style="padding-top:0"><div class="wrap">
+  <h2 id="ovt">Panorama de lluvias</h2>
+  <p class="sub" id="ovs">Cargando el pronóstico de todo el país…</p>
+  <div class="tools">
+    <div class="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="color:var(--mute)"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
+      <input id="q" type="search" placeholder="Busca tu ciudad o distrito (ej. Mórrope, Pimentel)" autocomplete="off" aria-label="Buscar ciudad o distrito">
+      <div class="res" id="res" hidden></div>
+    </div>
+    <button class="ghost" id="reload">Actualizar</button>
+  </div>
+  <div class="chips" id="zones"></div>
+  <div class="top3" id="top3"></div>
+  <div id="over"><div class="skel"></div></div>
+</div></section>
+
+<section class="sec" id="ciudad" style="padding-top:0"><div class="wrap"><div id="detail"></div></div></section>
+
+<footer><div class="wrap">
+  <b style="font:800 22px 'Sofia Sans Condensed',sans-serif;color:#fff">Lluvia Perú</b>
+  <p style="margin:6px 0 0;max-width:46em">Pronóstico con modelos meteorológicos vía <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. No reemplaza los avisos oficiales: ante una emergencia, sigue a SENAMHI y a Defensa Civil.</p>
+  <div class="links">
+    <a href="https://www.senamhi.gob.pe/?p=aviso-meteorologico" target="_blank" rel="noopener">Avisos SENAMHI</a>
+    <a href="https://www.senamhi.gob.pe/?p=pronostico-meteorologico" target="_blank" rel="noopener">Pronóstico SENAMHI</a>
+    <a href="https://www.gob.pe/institucion/senamhi/colecciones/1308-comunicados-enfen" target="_blank" rel="noopener">Comunicados ENFEN</a>
+  </div>
+</div></footer>
+
+<script>
+{
+const RAW=[
+["cn","Tumbes","Tumbes",-3.5669,-80.4515],["cn","Zarumilla","Tumbes",-3.5017,-80.2756],
+["cn","Piura","Piura",-5.1945,-80.6328],["cn","Sullana","Piura",-4.9039,-80.6853],["cn","Talara","Piura",-4.5772,-81.2719],
+["cn","Paita","Piura",-5.0892,-81.1144],["cn","Chulucanas","Piura",-5.0925,-80.1625],["cn","Sechura","Piura",-5.5569,-80.8222],
+["cn","Catacaos","Piura",-5.2667,-80.6833],["cn","Chiclayo","Lambayeque",-6.7714,-79.8409],["cn","Lambayeque","Lambayeque",-6.7011,-79.9061],
+["cn","Ciudad Eten","Lambayeque",-6.9083,-79.8644],["cn","Ferreñafe","Lambayeque",-6.6389,-79.7889],["cn","Motupe","Lambayeque",-6.1519,-79.7142],
+["cn","Olmos","Lambayeque",-5.9844,-79.7461],["cn","Chepén","La Libertad",-7.2272,-79.4297],["cn","Pacasmayo","La Libertad",-7.4006,-79.5714],
+["cn","Trujillo","La Libertad",-8.1116,-79.0288],["cn","Chimbote","Áncash",-9.0745,-78.5936],
+["sn","Cajamarca","Cajamarca",-7.1617,-78.5128],["sn","Jaén","Cajamarca",-5.7083,-78.8083],["sn","Chota","Cajamarca",-6.5617,-78.6489],
+["sn","Huancabamba","Piura",-5.2386,-79.4506],["sn","Ayabaca","Piura",-4.6397,-79.7147],["sn","Chachapoyas","Amazonas",-6.2317,-77.869],
+["sn","Bagua Grande","Amazonas",-5.7572,-78.4453],["sn","Moyobamba","San Martín",-6.0342,-76.9717],["sn","Tarapoto","San Martín",-6.4825,-76.3653],
+["sn","Huaraz","Áncash",-9.5278,-77.5278],
+["ce","Lima","Lima",-12.0464,-77.0428],["ce","Huacho","Lima",-11.1067,-77.605],["ce","Chosica","Lima",-11.9431,-76.7072],
+["ce","Ica","Ica",-14.0678,-75.7286],["ce","Pisco","Ica",-13.71,-76.2033],["ce","Huancayo","Junín",-12.0651,-75.2049],
+["ce","Huánuco","Huánuco",-9.9306,-76.2422],["ce","Cerro de Pasco","Pasco",-10.6833,-76.2563],["ce","Huancavelica","Huancavelica",-12.7861,-74.976],
+["ce","Ayacucho","Ayacucho",-13.1588,-74.2239],
+["su","Arequipa","Arequipa",-16.409,-71.5375],["su","Moquegua","Moquegua",-17.1956,-70.9353],["su","Tacna","Tacna",-18.0066,-70.2463],
+["su","Cusco","Cusco",-13.532,-71.9675],["su","Puno","Puno",-15.8402,-70.0219],["su","Abancay","Apurímac",-13.6339,-72.8814],
+["or","Iquitos","Loreto",-3.7491,-73.2538],["or","Pucallpa","Ucayali",-8.3791,-74.5539],["or","Puerto Maldonado","Madre de Dios",-12.5933,-69.1891]
+];
+const CITIES=RAW.map(([z,name,reg,lat,lon],i)=>({id:"c"+i,z,name,reg,lat,lon}));
+const ZONES=[["norte","Todo el norte",["cn","sn"]],["cn","Costa norte",["cn"]],["sn","Sierra y selva norte",["sn"]],
+  ["ce","Centro",["ce"]],["su","Sur",["su"]],["or","Oriente",["or"]],["all","Todo el Perú",["cn","sn","ce","su","or"]]];
+const LV=[["Sin lluvia","var(--l0)"],["Baja","var(--l1)"],["Moderada","var(--l2)"],["Alta","var(--l3)"],["Muy alta","var(--l4)"]];
+const DAYS=["dom","lun","mar","mié","jue","vie","sáb"],MONTHS=["ene","feb","mar","abr","may","jun","jul","ago","set","oct","nov","dic"];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=s=>{const d=new Date(s+"T12:00:00");return{w:DAYS[d.getDay()],n:d.getDate()+" "+MONTHS[d.getMonth()]}};
+const sky=c=>c>=95?"Tormenta":c>=80?"Chubascos":c>=61?"Lluvia":c>=51?"Llovizna":c>=45?"Neblina":c>=3?"Nublado":c>=1?"Parcial nublado":"Despejado";
+const DAILY="weather_code,precipitation_sum,precipitation_probability_max,precipitation_hours,temperature_2m_max,temperature_2m_min";
+const API="https://api.open-meteo.com/v1/forecast";
+// nivel de riesgo: el mayor entre probabilidad y milímetros
+const lvl=r=>Math.max(r.p>=70?4:r.p>=50?3:r.p>=30?2:r.p>=10?1:0, r.mm>=20?4:r.mm>=10?3:r.mm>=3?2:r.mm>=0.5?1:0);
+const col=l=>LV[l][1];
+
+let zone=store.get("zone","norte"),data={},stamp=null,sel=null,extra={};
+
+$("legend").innerHTML='<span class="lv" style="border:0;background:none;padding-left:0">Niveles de riesgo:</span>'+LV.map(([n,c])=>`<span class="lv"><span class="dot" style="background:${c}"></span>${n}</span>`).join("");
+
+function rowsOf(d){return d.time.map((t,i)=>({t,p:d.precipitation_probability_max[i]??0,mm:d.precipitation_sum[i]??0,h:d.precipitation_hours[i]??0,
+  mx:d.temperature_2m_max[i],mn:d.temperature_2m_min[i],c:d.weather_code[i]}))}
+
+function zonesUI(){$("zones").innerHTML=ZONES.map(([id,l])=>`<button data-z="${id}" aria-pressed="${id===zone}">${l}</button>`).join("")}
+$("zones").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;zone=b.dataset.z;store.set("zone",zone);zonesUI();overview()});
+$("reload").addEventListener("click",()=>{hourly={};load()});
+
+async function load(){
+  $("over").innerHTML='<div class="skel"></div>';$("top3").innerHTML="";
+  const url=`${API}?latitude=${CITIES.map(c=>c.lat).join(",")}&longitude=${CITIES.map(c=>c.lon).join(",")}&daily=${DAILY}&timezone=America%2FLima&forecast_days=14`;
+  try{
+    const r=await fetch(url);if(!r.ok)throw new Error("HTTP "+r.status);
+    let j=await r.json();if(!Array.isArray(j))j=[j];
+    CITIES.forEach((c,i)=>data[c.id]=rowsOf(j[i].daily));
+    stamp=new Date();overview();
+    if(!sel){const last=store.get("sel","");sel=(CITIES.find(c=>c.name===last)||CITIES.find(c=>c.name==="Chiclayo")).id}
+    detail();
+  }catch(e){
+    $("ovs").textContent="";
+    $("over").innerHTML='<div class="err"><b>No se pudo cargar el pronóstico.</b><br>Revisa tu conexión a internet y pulsa «Actualizar». ('+esc(e.message)+')</div>';
+  }
+}
+
+function overview(){
+  if(!stamp)return;
+  const zs=ZONES.find(z=>z[0]===zone)[2];
+  const list=CITIES.filter(c=>zs.includes(c.z)).map(c=>{const r=data[c.id];
+    return{c,r,l3:Math.max(...r.slice(0,3).map(lvl)),p3:Math.max(...r.slice(0,3).map(x=>x.p)),mm7:r.slice(0,7).reduce((s,x)=>s+x.mm,0)}})
+    .sort((a,b)=>b.l3-a.l3||b.p3-a.p3||b.mm7-a.mm7);
+  const n=list.filter(x=>x.l3>=3).length;
+  $("ovt").textContent=n?`${n} ${n===1?"ciudad":"ciudades"} con riesgo alto en los próximos 3 días`:"Sin riesgo alto de lluvia en los próximos 3 días";
+  $("ovs").textContent=`${list.length} ciudades · actualizado a las ${stamp.toLocaleTimeString("es-PE",{hour:"2-digit",minute:"2-digit"})} · toca una ciudad para ver su detalle`;
+  $("top3").innerHTML=list.slice(0,3).filter(x=>x.l3>=1).map(({c,l3,p3,mm7})=>`<button class="tc" data-id="${c.id}" style="--c:${col(l3)}"><small>${esc(c.reg)}</small><h3>${esc(c.name)}</h3><span class="num">${p3}%</span><br><small>prob. máxima en 3 días · ${mm7.toFixed(1)} mm en 7 días</small></button>`).join("");
+  $("over").innerHTML=`<table class="ov"><thead><tr><th class="l">Ciudad</th><th class="l">Riesgo 3 días</th><th>Hoy</th><th>Mañana</th><th>Lluvia 7 días</th><th class="l">Próximos 7 días</th></tr></thead><tbody>
+  ${list.map(({c,r,l3,mm7})=>`<tr class="click" tabindex="0" data-id="${c.id}">
+    <td class="l"><b>${esc(c.name)}</b> <small style="color:var(--mute)">${esc(c.reg)}</small></td>
+    <td class="l"><span class="pill" style="color:${col(l3)}"><span class="dot" style="background:${col(l3)}"></span>${LV[l3][0]}</span></td>
+    <td>${r[0].p}%</td><td>${r[1].p}%</td><td>${mm7.toFixed(1)} mm</td>
+    <td class="l"><span class="mini" aria-hidden="true">${r.slice(0,7).map(x=>`<i style="height:${Math.max(3,x.p*.3)}px;background:${col(lvl(x))}"></i>`).join("")}</span></td></tr>`).join("")}
+  </tbody></table>`;
+}
+function pick(id){sel=id;selDay=null;const c=CITIES.find(x=>x.id===id);if(c)store.set("sel",c.name);detail();$("ciudad").scrollIntoView({block:"start"})}
+for(const el of [$("over"),$("top3")]){
+  el.addEventListener("click",e=>{const t=e.target.closest("[data-id]");if(t)pick(t.dataset.id)});
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"){const t=e.target.closest("tr[data-id]");if(t)pick(t.dataset.id)}});
+}
+
+// --- pronóstico por hora ---
+let hourly={},selDay=null,hLoading={};
+const hfmt=h=>(h%12||12)+(h<12?" a. m.":" p. m.");
+const lvlH=x=>Math.max(x.p>=70?4:x.p>=50?3:x.p>=30?2:x.p>=10?1:0, x.mm>=5?4:x.mm>=2?3:x.mm>=0.5?2:x.mm>=0.1?1:0);
+function placeOf(id){return CITIES.find(x=>x.id===id)||extra[id]}
+async function loadHourly(id){
+  if(hourly[id]||hLoading[id])return;hLoading[id]=true;
+  const c=placeOf(id);
+  try{const r=await fetch(`${API}?latitude=${c.lat}&longitude=${c.lon}&hourly=precipitation_probability,precipitation,weather_code,temperature_2m&timezone=America%2FLima&forecast_days=14`);
+    if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json(),H=j.hourly,by={};
+    H.time.forEach((t,i)=>{const d=t.slice(0,10);(by[d]=by[d]||[]).push({h:+t.slice(11,13),p:H.precipitation_probability[i]??0,mm:H.precipitation[i]??0,c:H.weather_code[i],tp:H.temperature_2m[i]})});
+    hourly[id]=by;
+  }catch(e){hourly[id]=null}
+  hLoading[id]=false;if(sel===id)detail();
+}
+// rango de horas con más riesgo en un día
+function window_(hs){
+  if(!hs||!hs.length)return null;
+  let q=hs.filter(x=>x.p>=40||x.mm>=0.2);
+  if(!q.length){const m=Math.max(...hs.map(x=>x.p));if(m<10)return null;q=hs.filter(x=>x.p===m)}
+  const a=q[0].h,b=q[q.length-1].h;
+  return a===b?`alrededor de las ${hfmt(a)}`:`entre las ${hfmt(a)} y las ${hfmt(b+1>23?23:b+1)}`;
+}
+
+function detail(){
+  if(!sel)return;
+  const c=placeOf(sel);const rows=data[sel];if(!c||!rows)return;
+  if(hourly[sel]===undefined)loadHourly(sel);
+  const H=hourly[sel];
+  const hits=rows.filter(r=>lvl(r)>=2),next=hits[0];let head,l=0,sub="";
+  if(!next)head="Sin lluvia importante en 14 días";
+  else{const i=rows.indexOf(next),f=fmt(next.t);l=lvl(next);head="Posible lluvia "+(i===0?"hoy":i===1?"mañana":`el ${f.w} ${f.n}`);
+    const w=H&&window_(H[next.t]);if(w)sub=w}
+  if(selDay===null||!rows.some(r=>r.t===selDay))selDay=(next||rows[0]).t;
+  const tot=rows.reduce((s,r)=>s+r.mm,0);
+  const dsel=rows.find(r=>r.t===selDay),fd=fmt(selDay),hs=H&&H[selDay];
+  let hourHTML;
+  if(H===undefined||hLoading[sel])hourHTML='<div class="skel" style="height:180px"></div>';
+  else if(!hs)hourHTML='<p class="sub">No se pudo cargar el pronóstico por hora. Pulsa «Actualizar» para intentar de nuevo.</p>';
+  else{
+    const w=window_(hs),now=new Date(),today=rows[0].t,hr=now.getHours();
+    const pk=hs.reduce((a,b)=>b.p>a.p?b:a,hs[0]);
+    hourHTML=`<p style="margin:0 0 10px"><b>${w?"Mayor riesgo "+w:"Sin lluvia prevista este día"}</b>${pk.p>=10?` · pico de ${pk.p}% a las ${hfmt(pk.h)}`:""} · ${dsel.mm.toFixed(1)} mm en el día</p>
+    <div class="hours" role="img" aria-label="Probabilidad de lluvia por hora del ${fd.w} ${fd.n}">${hs.map(x=>{const k=lvlH(x),past=selDay===today&&x.h<hr;
+      return `<div class="hc${past?" past":""}${x.h%3?" odd":""}" title="${hfmt(x.h)}: ${x.p}% · ${x.mm.toFixed(1)} mm · ${esc(sky(x.c))}"><span class="hp">${x.p>=20?x.p+"%":""}</span><div class="hb"><i style="height:${Math.max(2,x.p)}%;background:${col(Math.max(1,k))}"></i></div><span class="hl">${x.h%3?"":(x.h%12||12)+(x.h<12?"a":"p")}</span></div>`}).join("")}</div>
+    <details style="margin-top:8px"><summary>Ver hora por hora</summary>
+    <table class="stack"><thead><tr><th class="l">Hora</th><th class="l">Riesgo</th><th class="l">Cielo</th><th>Prob.</th><th>Lluvia</th><th>Temp.</th></tr></thead><tbody>
+    ${hs.map(x=>{const k=lvlH(x);return `<tr><td class="l">${hfmt(x.h)}</td><td class="l"><span class="pill" style="color:${col(k)}"><span class="dot" style="background:${col(k)}"></span>${LV[k][0]}</span></td><td class="l">${esc(sky(x.c))}</td><td>${x.p}%</td><td>${x.mm.toFixed(1)} mm</td><td>${Math.round(x.tp)} °C</td></tr>`}).join("")}
+    </tbody></table></details>`;
+  }
+  $("detail").innerHTML=`<h2>${esc(c.name)} <small style="font:400 17px 'Instrument Sans',sans-serif;color:var(--mute)">${esc(c.reg)}</small></h2>
+  <div class="hero" style="--c:${col(l)}"><span class="big">${esc(head)}</span>${sub?`<span style="font-size:20px;font-weight:700">${esc(sub)}</span>`:""}
+  <span>${hits.length} de 14 días con riesgo moderado o mayor · ${tot.toFixed(1)} mm acumulados en dos semanas</span></div>
+  <p class="sub" style="margin-bottom:8px">Toca un día para ver sus horas.</p>
+  <div class="strip" id="strip">${rows.map(r=>{const f=fmt(r.t),k=lvl(r),on=r.t===selDay;return `<button class="day${on?" on":""}" data-d="${r.t}" aria-pressed="${on}" style="${k>=3&&!on?`border:2px solid ${col(k)}`:""}" title="${esc(sky(r.c))}"><b>${f.w}</b>${f.n}<div class="tube"><i style="height:${Math.max(3,r.p)}%;background:${col(Math.max(1,k))}"></i></div><span class="pct">${r.p}%</span><br>${r.mm.toFixed(1)} mm</button>`}).join("")}</div>
+  <div class="hourbox"><h3>${fd.w==="dom"?"Domingo":fd.w==="lun"?"Lunes":fd.w==="mar"?"Martes":fd.w==="mié"?"Miércoles":fd.w==="jue"?"Jueves":fd.w==="vie"?"Viernes":"Sábado"} ${fd.n}, hora por hora</h3>${hourHTML}</div>
+  <details><summary>Ver tabla de los 14 días</summary>
+  <table class="stack"><thead><tr><th class="l">Día</th><th class="l">Riesgo</th><th class="l">Horas de más riesgo</th><th>Prob.</th><th>Lluvia</th><th>Temp.</th></tr></thead><tbody>
+  ${rows.map(r=>{const f=fmt(r.t),k=lvl(r),w=H&&window_(H[r.t]);return `<tr><td class="l">${f.w} ${f.n}</td><td class="l"><span class="pill" style="color:${col(k)}"><span class="dot" style="background:${col(k)}"></span>${LV[k][0]}</span></td><td class="l">${w?esc(w.replace(/^entre las |^alrededor de las /,"").replace(" y las ","–")):"—"}</td><td>${r.p}%</td><td>${r.mm.toFixed(1)} mm</td><td>${Math.round(r.mn)}–${Math.round(r.mx)} °C</td></tr>`}).join("")}
+  </tbody></table></details>`;
+  const on=$("strip").querySelector(".on");if(on)$("strip").scrollLeft=Math.max(0,on.offsetLeft-$("strip").offsetLeft-12);
+}
+$("detail").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b)return;selDay=b.dataset.d;const x=$("strip").scrollLeft;detail();$("strip").scrollLeft=x});
+
+let tmr=null,ctl=null;
+$("q").addEventListener("input",e=>{clearTimeout(tmr);const v=e.target.value.trim();if(v.length<3){$("res").hidden=true;return}tmr=setTimeout(()=>search(v),350)});
+$("q").addEventListener("keydown",e=>{if(e.key==="Escape")$("res").hidden=true});
+async function search(v){
+  try{ctl?.abort();ctl=new AbortController();
+    const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(v)}&count=8&language=es&countryCode=PE`,{signal:ctl.signal});
+    const j=await r.json();const L=j.results||[];
+    $("res").innerHTML=L.length?L.map((p,i)=>`<button data-i="${i}">${esc(p.name)} <small>${esc([p.admin2,p.admin1].filter(Boolean).join(", "))}</small></button>`).join(""):'<button disabled>No encontré ese lugar en Perú</button>';
+    $("res").hidden=false;$("res").onclick=ev=>{const b=ev.target.closest("button[data-i]");if(b)openPlace(L[+b.dataset.i])};
+  }catch(e){if(e.name!=="AbortError"){$("res").innerHTML='<button disabled>Sin conexión para buscar</button>';$("res").hidden=false}}
+}
+async function openPlace(p){
+  $("res").hidden=true;$("q").value=p.name;
+  const id="g"+p.id;extra[id]={id,lat:p.latitude,lon:p.longitude,name:p.name,reg:[p.admin2,p.admin1].filter(Boolean).join(", ")};
+  $("detail").innerHTML='<div class="skel"></div>';$("ciudad").scrollIntoView({block:"start"});
+  try{const r=await fetch(`${API}?latitude=${p.latitude}&longitude=${p.longitude}&daily=${DAILY}&timezone=America%2FLima&forecast_days=14`);
+    const j=await r.json();data[id]=rowsOf(j.daily);if(!stamp)stamp=new Date();sel=id;selDay=null;detail();
+  }catch(e){$("detail").innerHTML='<div class="err">No se pudo cargar '+esc(p.name)+'. Intenta de nuevo.</div>'}
+}
+document.addEventListener("click",e=>{if(!e.target.closest(".search"))$("res").hidden=true});
+
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+zonesUI();load();
+}
+</script>
+</body>
+</html>
