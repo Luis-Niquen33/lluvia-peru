@@ -472,7 +472,7 @@ function satMarkers(){if(!sat.map||!stamp)return;sat.mk.clearLayers();
 let satTry=0;
 function satInit(){
   if(!window.L){if(!satTry++){addEventListener("load",satInit,{once:true});return}$("mwait").textContent="No se pudo cargar el mapa. Revisa tu conexión.";return}
-  const m=L.map("map",{minZoom:4,maxZoom:10,zoomSnap:.5}).setView([-6.3,-79.6],innerWidth<600?6:7);sat.map=m;m.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+  const m=L.map("map",{minZoom:4,maxZoom:10,zoomSnap:.5,scrollWheelZoom:false}).setView([-6.3,-79.6],innerWidth<600?6:7);sat.map=m;m.on("click",()=>m.scrollWheelZoom.enable());m.on("mouseout",()=>m.scrollWheelZoom.disable());m.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
   m.createPane("sat").style.zIndex=300;m.createPane("pp").style.zIndex=350;const lp=m.createPane("labels");lp.style.zIndex=420;lp.style.pointerEvents="none";m.createPane("pts").style.zIndex=640;
   L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",{maxZoom:10,attribution:'Mapa base y límites © <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>'}).addTo(m);
   L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",{maxZoom:10,pane:"labels"}).addTo(m);
