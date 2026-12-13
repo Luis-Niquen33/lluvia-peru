@@ -13,6 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lluvia Perú">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <title>Lluvia Perú · ¿Dónde va a llover?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -124,6 +126,29 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 .hs{max-width:640px;margin:0 0 20px}.hs label{display:block;font-weight:700;font-size:17px;margin:0 0 8px;color:#fff}.hs .row{position:relative}.hs input{min-height:62px;font-size:18px;border:3px solid #ffb547;background:#fff;color:#1b1a17;border-radius:31px;padding-left:52px;box-shadow:0 12px 34px #0007}.hs .row>svg{position:absolute;left:18px;top:19px;color:#0b2f52}.hs .res{top:68px;color:var(--ink)}.hs input:focus{outline:none;box-shadow:0 0 0 6px #ffb54755,0 12px 34px #0007}
 .qcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.qcs button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #ffffff55;background:#ffffff1a;color:#fff;font:600 15px "Instrument Sans",sans-serif;cursor:pointer;backdrop-filter:blur(4px)}.qcs button:hover{background:#ffffff33}.qcs svg{position:static!important}.qcs .geo{background:#ffb547;color:#1b1a17;border-color:#ffb547}
 @media(prefers-reduced-motion:no-preference){.hs input{animation:glow 2.8s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 0 8px #ffb54733,0 12px 34px #0007}}}
+.sat{background:#071a2e;color:#e8f1fb;padding-block:clamp(36px,5vw,64px)}
+.sat h2{color:#fff}.sat .sub{color:#a9c0d8}
+.live{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:#ff6b5a;background:#ff6b5a1f;border:1px solid #ff6b5a66;padding:4px 12px;border-radius:14px;margin-bottom:10px}
+.live i{width:9px;height:9px;border-radius:50%;background:#ff4d3a;display:block}
+@media(prefers-reduced-motion:no-preference){.live i{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.25;transform:scale(.7)}}}
+.mapbox{position:relative;border-radius:20px;overflow:hidden;border:1px solid #ffffff22;box-shadow:0 20px 60px #0008;background:#0b0f14}
+#map{height:min(72vh,640px);min-height:420px;background:#0b0f14}
+.mlay{position:absolute;z-index:500;top:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:calc(100% - 70px)}
+.mlay button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #ffffff44;background:#0b1622cc;color:#fff;font:600 14px "Instrument Sans",sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
+.mlay button[aria-pressed=true]{background:#ffb547;color:#1b1a17;border-color:#ffb547}
+.mctl{position:absolute;z-index:500;left:12px;right:12px;bottom:30px;display:flex;align-items:center;gap:12px;background:#0b1622dd;border:1px solid #ffffff33;border-radius:26px;padding:6px 16px 6px 6px;backdrop-filter:blur(6px)}
+.mbtn{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#ffb547;color:#1b1a17;display:grid;place-items:center;cursor:pointer}
+.mctl input{flex:1;accent-color:#ffb547;min-height:44px}
+.mtime{flex:none;font:700 15px "Instrument Sans",sans-serif;white-space:nowrap;color:#fff;min-width:9em;text-align:right}
+.mtime small{display:block;font-weight:400;font-size:12px;color:#a9c0d8}
+.mleg{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 6px;font-size:14px;color:#a9c0d8}
+.mleg b{display:block;width:min(260px,60vw);height:12px;border-radius:6px;background:linear-gradient(90deg,#2a2a2a,#b4b4b4 46%,#00b7ff 54%,#00e060 64%,#e6ff00 76%,#ff9a00 87%,#ff1a1a)}
+.mleg .pp{background:linear-gradient(90deg,#00a015,#7fd000,#f0ee00,#ffa00c,#ff4730,#c80064)}
+.mwait{position:absolute;z-index:450;inset:0;display:grid;place-items:center;color:#a9c0d8;font-weight:600;pointer-events:none}
+.leaflet-container{font:13px "Instrument Sans",sans-serif}.leaflet-control-attribution{background:#0b1622bb!important;color:#a9c0d8!important}.leaflet-control-attribution a{color:#ffb547!important}
+.ctip{background:#0b1622;color:#fff;border:1px solid #ffffff44;border-radius:10px;font-weight:600}.ctip:before{display:none}
+@media(max-width:600px){#map{height:68vh;min-height:380px}.mtime{min-width:0;font-size:13px}.mlay button{font-size:13px;padding:0 10px;min-height:36px}}
+[hidden]{display:none!important}
 footer{background:var(--sea);color:#d6e6fa;padding-block:36px;margin-top:40px;font-size:15px}
 footer a{color:#ffb547;font-weight:600}
 footer .links{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0}
@@ -133,7 +158,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0}
 <body>
 <header class="bar"><div class="wrap">
   <a class="logo" href="#inicio"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M7 15a5 5 0 0 1 .6-10A7 7 0 0 1 21 7a4 4 0 0 1-1 8z" fill="#fff"/><path d="M9 18l-1.5 4M14 18l-1.5 4M19 18l-1.5 4" stroke="#ffb547" stroke-width="2.2" stroke-linecap="round"/></svg>Lluvia Perú</a>
-  <nav><a class="hide" href="#como">Cómo funciona</a><a href="#panorama">Panorama</a><a href="#ciudad">Mi ciudad</a></nav>
+  <nav><a href="#satelite">Satélite</a><a class="hide" href="#como">Cómo funciona</a><a href="#panorama">Panorama</a><a href="#ciudad">Mi ciudad</a></nav>
 </div></header>
 
 <section class="intro" id="inicio">
@@ -170,9 +195,31 @@ footer .links{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0}
       <div class="qcs" id="qcs"><button class="geo" id="geo" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Mi ubicación</button></div>
     </div>
     <p class="lead">Mira qué días puede llover en tu ciudad durante las próximas dos semanas. Empezamos por el norte, de Tumbes a Chimbote y su sierra, que es donde El Niño más se siente.</p>
-    <div class="cta"><a class="btn pri" href="#panorama">Ver el pronóstico</a><a class="btn alt" href="#como">Cómo funciona</a><button class="btn alt" id="install" type="button" hidden>Instalar app</button></div>
+    <div class="cta"><a class="btn pri" href="#panorama">Ver el pronóstico</a><a class="btn alt" href="#satelite">Satélite en vivo</a><a class="btn alt" href="#como">Cómo funciona</a><button class="btn alt" id="install" type="button" hidden>Instalar app</button></div>
   </div>
 </section>
+
+<section class="sat" id="satelite"><div class="wrap">
+  <span class="live"><i></i>En vivo · satélite GOES-East</span>
+  <h2>Mira las nubes y la lluvia en este momento</h2>
+  <p class="sub" style="max-width:46em">Imagen infrarroja del satélite cada 10 minutos sobre el norte del Perú. El gris son nubes bajas o cielo despejado; el verde, amarillo y rojo son nubes altas y muy frías, donde se forman las tormentas. Los puntos son nuestras ciudades, con el color de su riesgo de lluvia.</p>
+  <div class="mapbox">
+    <div id="map" role="region" aria-label="Mapa satelital en vivo"></div>
+    <div class="mwait" id="mwait">Cargando imágenes del satélite…</div>
+    <div class="mlay" role="group" aria-label="Capas del mapa">
+      <button data-l="ir" aria-pressed="true">Nubes</button>
+      <button data-l="geo" aria-pressed="false">Color real</button>
+      <button data-l="pp" aria-pressed="false">Lluvia satelital</button>
+    </div>
+    <div class="mctl">
+      <button class="mbtn" id="mplay" aria-label="Pausar animación"></button>
+      <input id="mslider" type="range" min="0" max="0" value="0" aria-label="Hora de la imagen">
+      <span class="mtime" id="mtime">--</span>
+    </div>
+  </div>
+  <div class="mleg" id="mleg"><span>Temperatura de la nube:</span><b></b><span>cálida y baja → muy fría (tormenta)</span></div>
+  <p class="sub" style="font-size:14px" id="mnote">Fuente: NASA GIBS con imágenes de NOAA GOES-East; mapa base © OpenStreetMap y CARTO. Las imágenes llegan con unos 20 a 30 minutos de retraso. «Lluvia satelital» es la estimación GPM IMERG de la NASA y llega con unas 5 horas de retraso.</p>
+</div></section>
 
 <section class="sec" id="como"><div class="wrap">
   <h2>El desierto del norte se está mojando</h2>
@@ -274,7 +321,7 @@ async function load(){
     const r=await fetch(url);if(!r.ok)throw new Error("HTTP "+r.status);
     let j=await r.json();if(!Array.isArray(j))j=[j];
     CITIES.forEach((c,i)=>data[c.id]=rowsOf(j[i].daily));
-    stamp=new Date();overview();
+    stamp=new Date();overview();satMarkers();
     if(!sel){const last=store.get("sel","");sel=(CITIES.find(c=>c.name===last)||CITIES.find(c=>c.name==="Chiclayo")).id}
     detail();
   }catch(e){
@@ -393,6 +440,53 @@ async function openPlace(p){
 document.addEventListener("click",e=>{if(!e.target.closest(".search"))$("res").hidden=true});
 
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+// --- satélite en vivo (NASA GIBS / GOES-East) ---
+const GIBS="https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/";
+const SL={ir:["GOES-East_ABI_Band13_Clean_Infrared",6,10,18],geo:["GOES-East_ABI_GeoColor",7,10,18],pp:["IMERG_Precipitation_Rate_30min",6,30,24]};
+const isoT=ms=>new Date(ms).toISOString().slice(0,17)+"00Z";
+const PLAY='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',PAUSE='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+const sat={map:null,base:"ir",pp:false,frames:[],ppLayer:null,ppT:null,i:0,timer:null,mk:null,hold:0};
+function probe(id,mz,t){return new Promise(r=>{const im=new Image();im.onload=()=>r(true);im.onerror=()=>r(false);im.src=`${GIBS}${id}/default/${t}/GoogleMapsCompatible_Level${mz}/5/16/8.png`})}
+async function avail(key){const [id,mz,step,n]=SL[key],s=step*60000,t0=Math.floor(Date.now()/s)*s;const ts=[...Array(n)].map((_,k)=>t0-k*s);
+  const ok=await Promise.all(ts.map(t=>probe(id,mz,isoT(t))));return ts.filter((t,k)=>ok[k]).reverse()}
+function gibsLayer(key,t,op){const [id,mz]=SL[key];return L.tileLayer(`${GIBS}${id}/default/${isoT(t)}/GoogleMapsCompatible_Level${mz}/{z}/{y}/{x}.png`,{maxNativeZoom:mz,maxZoom:10,opacity:op,pane:key==="pp"?"pp":"sat",attribution:'<a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA GIBS</a> · NOAA GOES'})}
+function limaT(t){const s=new Date(t).toLocaleString("es-PE",{timeZone:"America/Lima",weekday:"short",hour:"numeric",minute:"2-digit"});const m=Math.round((Date.now()-t)/60000);return `${s}<small>hace ${m<90?m+" min":Math.round(m/60)+" h"}</small>`}
+function showFrame(i){if(!sat.frames.length)return;sat.i=i;sat.frames.forEach((f,k)=>f.l.setOpacity(k===i?1:0));$("mslider").value=i;$("mtime").innerHTML=limaT(sat.frames[i].t)}
+function setPlay(on){clearInterval(sat.timer);sat.timer=null;$("mplay").innerHTML=on?PAUSE:PLAY;$("mplay").setAttribute("aria-label",on?"Pausar animación":"Reproducir animación");
+  if(on)sat.timer=setInterval(()=>{const n=sat.frames.length;if(n<2)return;if(sat.i===n-1&&sat.hold++<3)return;sat.hold=0;showFrame((sat.i+1)%n)},650)}
+async function buildFrames(){
+  const ts=await avail(sat.base);sat.frames.forEach(f=>sat.map.removeLayer(f.l));
+  const pick_=ts.slice(-12);sat.frames=pick_.map(t=>({t,l:gibsLayer(sat.base,t,0).addTo(sat.map)}));
+  $("mslider").max=Math.max(0,sat.frames.length-1);$("mwait").hidden=!!sat.frames.length;
+  if(!sat.frames.length){$("mwait").hidden=false;$("mwait").textContent="El satélite no respondió. Intenta de nuevo en unos minutos.";return}
+  showFrame(sat.frames.length-1);
+}
+async function setPP(on){sat.pp=on;if(sat.ppLayer){sat.map.removeLayer(sat.ppLayer);sat.ppLayer=null}
+  $("mleg").innerHTML=on?'<span>Lluvia estimada:</span><b class="pp"></b><span>ligera → muy intensa</span>':'<span>Temperatura de la nube:</span><b></b><span>cálida y baja → muy fría (tormenta)</span>';
+  if(!on)return;const ts=await avail("pp");if(!ts.length||!sat.pp)return;sat.ppT=ts[ts.length-1];sat.ppLayer=gibsLayer("pp",sat.ppT,.9).addTo(sat.map);
+  $("mleg").innerHTML+=`<span>· imagen de lluvia: ${new Date(sat.ppT).toLocaleString("es-PE",{timeZone:"America/Lima",weekday:"short",hour:"numeric",minute:"2-digit"})}</span>`}
+function satMarkers(){if(!sat.map||!stamp)return;sat.mk.clearLayers();
+  CITIES.filter(c=>c.z==="cn"||c.z==="sn").forEach(c=>{const r=data[c.id];if(!r)return;const l3=Math.max(...r.slice(0,3).map(lvl));
+    L.circleMarker([c.lat,c.lon],{radius:7,color:"#fff",weight:2,fillColor:["#9aa7b0","#5ab4ff","#fbbf24","#ff7a3d","#ff5a5a"][l3],fillOpacity:1,pane:"pts"})
+     .bindTooltip(`${c.name}: riesgo ${LV[l3][0].toLowerCase()}`,{className:"ctip",direction:"top",offset:[0,-6]}).on("click",()=>pick(c.id)).addTo(sat.mk)})}
+let satTry=0;
+function satInit(){
+  if(!window.L){if(!satTry++){addEventListener("load",satInit,{once:true});return}$("mwait").textContent="No se pudo cargar el mapa. Revisa tu conexión.";return}
+  const m=L.map("map",{minZoom:4,maxZoom:10,zoomSnap:.5}).setView([-6.3,-79.6],innerWidth<600?6:7);sat.map=m;m.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+  m.createPane("sat").style.zIndex=300;m.createPane("pp").style.zIndex=350;const lp=m.createPane("labels");lp.style.zIndex=420;lp.style.pointerEvents="none";m.createPane("pts").style.zIndex=640;
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:10,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · © <a href="https://carto.com/" target="_blank" rel="noopener">CARTO</a>'}).addTo(m);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:10,pane:"labels"}).addTo(m);
+  sat.mk=L.layerGroup().addTo(m);satMarkers();
+  buildFrames().then(()=>setPlay(!matchMedia("(prefers-reduced-motion: reduce)").matches));
+  setInterval(()=>{if(!document.hidden)buildFrames()},10*60000);
+}
+$("mslider").addEventListener("input",e=>{setPlay(false);showFrame(+e.target.value)});
+$("mplay").addEventListener("click",()=>setPlay(!sat.timer));
+document.querySelector(".mlay").addEventListener("click",async e=>{const b=e.target.closest("button[data-l]");if(!b||!sat.map)return;const l=b.dataset.l;
+  if(l==="pp"){const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);setPP(on);return}
+  if(l===sat.base)return;sat.base=l;document.querySelectorAll(".mlay button[data-l=ir],.mlay button[data-l=geo]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.l===l));
+  $("mwait").hidden=false;$("mwait").textContent="Cargando imágenes del satélite…";await buildFrames()});
+{const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();satInit()}},{rootMargin:"300px"});io.observe($("satelite"))}
 $("geo").addEventListener("click",()=>{const g=$("geo");if(!navigator.geolocation){g.textContent="Tu navegador no comparte la ubicación";return}g.textContent="Buscando tu ubicación…";
   navigator.geolocation.getCurrentPosition(p=>{g.textContent="Usar mi ubicación";openPlace({id:"me",name:"Mi ubicación",latitude:+p.coords.latitude.toFixed(4),longitude:+p.coords.longitude.toFixed(4)})},()=>{g.textContent="No se pudo obtener tu ubicación. Escribe tu ciudad."},{timeout:12000,maximumAge:600000})});
 ["Chiclayo","Piura","Tumbes","Trujillo","Sullana","Cajamarca"].forEach(n=>{const b=document.createElement("button");b.type="button";b.textContent=n;b.onclick=()=>{const c=CITIES.find(x=>x.name===n);if(c)pick(c.id)};$("qcs").appendChild(b)});
